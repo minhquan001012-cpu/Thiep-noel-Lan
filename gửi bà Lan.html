@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thiệp Noel</title>
+<meta name="claude:search" content="Thiệp Giáng Sinh hoạt hình: ngôi sao bay, lò sưởi, cây thông, tuyết rơi và lá thư gõ chữ. Animated Christmas greeting card.">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#12070d;overflow:hidden}
+canvas{width:100%;height:100%;display:block;cursor:pointer}
+#thu{position:fixed;left:50%;top:50%;width:min(80vw,340px);max-height:80%;overflow:auto;box-sizing:border-box;padding:42px 26px 26px;background:#fff1f1;color:#6b2440;border-radius:4px;box-shadow:10px 10px 0 #f6df8e;text-align:center;font:18px/1.45 "Patrick Hand",cursive;transform:translate(-50%,-50%) rotate(-2deg) scale(0);transition:transform .6s}
+#thu.mo{transform:translate(-50%,-50%) rotate(-2deg) scale(1)}
+h1{margin:0 0 10px;color:#d63a6b;font:700 30px "Dancing Script",cursive}
+#noidung{white-space:pre-line;margin:0;min-height:11em}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Cảnh Giáng Sinh. Chạm để xem lại."></canvas>
+<div id="thu"><h1>Merry Christmas 🥰</h1><p id="noidung"></p></div>
+<script>
+// SỬA LỜI CHÚC Ở ĐÂY
+const LOI_CHUC = `Giáng Sinh đến rồi, trời lạnh lắm,
+nhớ mặc áo ấm nha!
+
+Chúc bà Lan một mùa Noel an lành,
+ấm áp và thật nhiều niềm vui.
+
+GIÁNG SINH VUI VẺ ❤`;
+
+const c = document.getElementById('c'), x = c.getContext('2d');
+const thu = document.getElementById('thu'), nd = document.getElementById('noidung');
+let W, H, t0 = performance.now();
+function resize(){ const d = devicePixelRatio||1; W = innerWidth; H = innerHeight; c.width = W*d; c.height = H*d; x.setTransform(d,0,0,d,0,0); }
+resize(); addEventListener('resize', resize);
+c.onclick = () => t0 = performance.now();
+
+const tuyet = Array.from({length:130},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2+.5,v:Math.random()*.05+.02}));
+const box = (a,b,w,h,m)=>{x.fillStyle=m;x.fillRect(a,b,w,h)};
+const tron = (a,b,r,m)=>{x.fillStyle=m;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+const tamgiac = (p,m)=>{x.fillStyle=m;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[2],p[3]);x.lineTo(p[4],p[5]);x.fill()};
+const hien = (t,bd)=>Math.max(0,Math.min(1,(t-bd)/1.2));
+
+// Mỗi vật vẽ quanh gốc (0,0) là điểm chân, trên khung 600x340
+function cuaSo(t){
+  box(-45,-200,90,130,'#5a1220'); box(-32,-188,64,106,'#101c3d');
+  box(-2,-188,4,106,'#5a1220'); box(-32,-137,64,4,'#5a1220');
+  for(let i=0;i<14;i++) tron(-28+(i*23)%57, -186+(i*31+t*18)%102, 1.3,'#fff');
+}
+function loSuoi(t){
+  x.strokeStyle='#c9303e';x.lineWidth=4;x.beginPath();x.ellipse(0,8,105,15,0,0,7);x.stroke();
+  box(-68,-105,136,105,'#7a2e28'); box(-80,-120,160,16,'#c99a62');
+  box(-40,-70,80,70,'#160806');
+  for(let i=0;i<5;i++){const h=28+Math.sin(t*9+i*2)*10, a=-24+i*12;
+    tamgiac([a-12,0,a,-h-(i==2?18:0),a+12,0],'#f2701d'); tamgiac([a-6,0,a,-h*.55,a+6,0],'#ffd34d');}
+  [-58,-24,12,46].forEach((a,i)=>{const m=i%2?'#2f7d4a':'#c9303e';box(a,-103,13,24,m);box(a,-85,19,10,m);box(a,-105,13,6,'#fff')});
+  [-50,50].forEach(a=>{box(a-4,-145,8,25,'#f4ead5');tron(a,-150,4+Math.sin(t*12+a),'#ffcf5c')});
+  x.strokeStyle='#2f7d4a';x.lineWidth=11;x.beginPath();x.arc(0,-165,24,0,7);x.stroke();
+  tron(-7,-142,7,'#c9303e'); tron(7,-142,7,'#c9303e');
+}
+function cayThong(t){
+  box(-9,-30,18,30,'#6b4326');
+  [[-25,75,80],[-75,62,75],[-122,48,70]].forEach(([y,w,h],i)=>tamgiac([-w,y,0,y-h,w,y],['#1f5c38','#267044','#2f8450'][i]));
+  const mau=['#ff5d6c','#ffd34d','#6cc4ff','#fff'];
+  for(let i=0;i<22;i++){const p=i/22, y=-32-p*140, a=Math.sin(i*2.4)*(62-p*52);
+    x.globalAlpha*= 1; tron(a,y,3+Math.sin(t*3+i),mau[i%4]);}
+  tron(0,-195,8,'#ffe27a');
+  [[-70,28,'#c9303e'],[-38,22,'#3567a8'],[20,30,'#d8a02c'],[56,22,'#2f8450']].forEach(([a,s,m])=>{box(a,-s+8,s,s,m);box(a+s/2-2,-s+8,4,s,'#fff')});
+}
+
+let daGo = -1;
+function ve(now){
+  const t=(now-t0)/1000;
+  box(0,0,W,H,'#12070d');
+  tuyet.forEach(s=>tron(s.x*W+Math.sin(t+s.y*9)*8, ((s.y+t*s.v)%1)*H, s.r,'rgba(255,255,255,.6)'));
+  const doc = W<H; // màn hình dọc thì thu nhỏ vừa bề ngang
+  const k=Math.min(W/(doc?520:600), H/340);
+  x.save(); x.translate(W/2, H/2+130*k); x.scale(k,k);
+  [[cuaSo,-175,1],[loSuoi,0,2.5],[cayThong,165,4]].forEach(([f,a,bd])=>{x.save();x.globalAlpha=hien(t,bd);x.translate(a,0);f(t);x.restore()});
+  // ngôi sao bay dẫn đường
+  if(t<6) for(let i=0;i<18;i++){const u=t-i*.04; if(u<0) continue;
+    const a=-280+u*95, y=-160-Math.sin(u*2)*60; x.globalAlpha=1-i/18; tron(a,y,i?3:7,'#ffe9a0');}
+  x.globalAlpha=hien(t,5.5); x.textAlign='center'; x.fillStyle='#ffd966';
+  x.shadowColor='#ffb300'; x.shadowBlur=18; x.font='700 46px "Dancing Script",cursive';
+  x.fillText('Merry Christmas',0,-235); x.restore();
+  // lá thư + gõ chữ
+  const mo=t>8; thu.classList.toggle('mo',mo);
+  const n=mo?Math.min(LOI_CHUC.length,Math.floor((t-8.6)*18)):0;
+  if(n!==daGo){daGo=n; nd.textContent=LOI_CHUC.slice(0,Math.max(0,n));}
+  if(mo) box(0,0,W,H,'rgba(0,0,0,.6)');
+  requestAnimationFrame(ve);
+}
+requestAnimationFrame(ve);
+thu.onclick = () => t0 = performance.now();
+</script>
+</body>
+</html>
